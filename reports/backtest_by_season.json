@@ -1,0 +1,407 @@
+[
+    {
+        "year": 2016,
+        "model": "logistic_regression",
+        "average_precision": 0.7469820570471915,
+        "roc_auc": 0.9531765922743366,
+        "top3_hits_of_3": 2.142857142857143,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 61.904761904761905
+    },
+    {
+        "year": 2016,
+        "model": "random_forest",
+        "average_precision": 0.7662407534267514,
+        "roc_auc": 0.9547280900664359,
+        "top3_hits_of_3": 2.0952380952380953,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 61.904761904761905
+    },
+    {
+        "year": 2016,
+        "model": "gradient_boosting",
+        "average_precision": 0.7102890668447899,
+        "roc_auc": 0.944106297489756,
+        "top3_hits_of_3": 2.0476190476190474,
+        "exact_podium_pct": 28.57142857142857,
+        "winner_acc_pct": 52.38095238095239
+    },
+    {
+        "year": 2016,
+        "model": "xgboost",
+        "average_precision": 0.6719303464556239,
+        "roc_auc": 0.936428372518598,
+        "top3_hits_of_3": 1.9047619047619047,
+        "exact_podium_pct": 23.809523809523807,
+        "winner_acc_pct": 42.857142857142854
+    },
+    {
+        "year": 2016,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.0952380952380953,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 61.904761904761905
+    },
+    {
+        "year": 2017,
+        "model": "logistic_regression",
+        "average_precision": 0.688703631074856,
+        "roc_auc": 0.943235294117647,
+        "top3_hits_of_3": 2.1,
+        "exact_podium_pct": 25.0,
+        "winner_acc_pct": 50.0
+    },
+    {
+        "year": 2017,
+        "model": "random_forest",
+        "average_precision": 0.7111343432164902,
+        "roc_auc": 0.9414950980392157,
+        "top3_hits_of_3": 2.1,
+        "exact_podium_pct": 25.0,
+        "winner_acc_pct": 45.0
+    },
+    {
+        "year": 2017,
+        "model": "gradient_boosting",
+        "average_precision": 0.726049128797615,
+        "roc_auc": 0.9451470588235293,
+        "top3_hits_of_3": 2.25,
+        "exact_podium_pct": 40.0,
+        "winner_acc_pct": 25.0
+    },
+    {
+        "year": 2017,
+        "model": "xgboost",
+        "average_precision": 0.704728738554979,
+        "roc_auc": 0.9301470588235294,
+        "top3_hits_of_3": 2.0,
+        "exact_podium_pct": 20.0,
+        "winner_acc_pct": 55.00000000000001
+    },
+    {
+        "year": 2017,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.15,
+        "exact_podium_pct": 35.0,
+        "winner_acc_pct": 55.00000000000001
+    },
+    {
+        "year": 2018,
+        "model": "logistic_regression",
+        "average_precision": 0.6816744332313117,
+        "roc_auc": 0.9394424436441242,
+        "top3_hits_of_3": 2.0,
+        "exact_podium_pct": 23.809523809523807,
+        "winner_acc_pct": 47.61904761904761
+    },
+    {
+        "year": 2018,
+        "model": "random_forest",
+        "average_precision": 0.676630203298014,
+        "roc_auc": 0.9440220532657507,
+        "top3_hits_of_3": 2.142857142857143,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 33.33333333333333
+    },
+    {
+        "year": 2018,
+        "model": "gradient_boosting",
+        "average_precision": 0.6476972088222747,
+        "roc_auc": 0.944822373393802,
+        "top3_hits_of_3": 2.0476190476190474,
+        "exact_podium_pct": 23.809523809523807,
+        "winner_acc_pct": 14.285714285714285
+    },
+    {
+        "year": 2018,
+        "model": "xgboost",
+        "average_precision": 0.6535664919029012,
+        "roc_auc": 0.9325507980970166,
+        "top3_hits_of_3": 1.9047619047619047,
+        "exact_podium_pct": 19.047619047619047,
+        "winner_acc_pct": 33.33333333333333
+    },
+    {
+        "year": 2018,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.0952380952380953,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 47.61904761904761
+    },
+    {
+        "year": 2019,
+        "model": "logistic_regression",
+        "average_precision": 0.7114050093155806,
+        "roc_auc": 0.9309501578409141,
+        "top3_hits_of_3": 2.0952380952380953,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 57.14285714285714
+    },
+    {
+        "year": 2019,
+        "model": "random_forest",
+        "average_precision": 0.7530392909720427,
+        "roc_auc": 0.9415321684229246,
+        "top3_hits_of_3": 2.238095238095238,
+        "exact_podium_pct": 38.095238095238095,
+        "winner_acc_pct": 42.857142857142854
+    },
+    {
+        "year": 2019,
+        "model": "gradient_boosting",
+        "average_precision": 0.7145789303369244,
+        "roc_auc": 0.9362856253612555,
+        "top3_hits_of_3": 2.0952380952380953,
+        "exact_podium_pct": 28.57142857142857,
+        "winner_acc_pct": 38.095238095238095
+    },
+    {
+        "year": 2019,
+        "model": "xgboost",
+        "average_precision": 0.7238298983260024,
+        "roc_auc": 0.9329064959317059,
+        "top3_hits_of_3": 2.1904761904761907,
+        "exact_podium_pct": 33.33333333333333,
+        "winner_acc_pct": 33.33333333333333
+    },
+    {
+        "year": 2019,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.2857142857142856,
+        "exact_podium_pct": 38.095238095238095,
+        "winner_acc_pct": 38.095238095238095
+    },
+    {
+        "year": 2020,
+        "model": "logistic_regression",
+        "average_precision": 0.7169061464234535,
+        "roc_auc": 0.9227898771965533,
+        "top3_hits_of_3": 2.1176470588235294,
+        "exact_podium_pct": 47.05882352941176,
+        "winner_acc_pct": 70.58823529411765
+    },
+    {
+        "year": 2020,
+        "model": "random_forest",
+        "average_precision": 0.6623710249182916,
+        "roc_auc": 0.9141054345613677,
+        "top3_hits_of_3": 2.0588235294117645,
+        "exact_podium_pct": 41.17647058823529,
+        "winner_acc_pct": 29.411764705882355
+    },
+    {
+        "year": 2020,
+        "model": "gradient_boosting",
+        "average_precision": 0.6206499530532504,
+        "roc_auc": 0.9066422416717552,
+        "top3_hits_of_3": 2.0588235294117645,
+        "exact_podium_pct": 41.17647058823529,
+        "winner_acc_pct": 35.294117647058826
+    },
+    {
+        "year": 2020,
+        "model": "xgboost",
+        "average_precision": 0.6966375431301227,
+        "roc_auc": 0.9109166157812606,
+        "top3_hits_of_3": 2.0588235294117645,
+        "exact_podium_pct": 47.05882352941176,
+        "winner_acc_pct": 64.70588235294117
+    },
+    {
+        "year": 2020,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.0588235294117645,
+        "exact_podium_pct": 29.411764705882355,
+        "winner_acc_pct": 58.82352941176471
+    },
+    {
+        "year": 2021,
+        "model": "logistic_regression",
+        "average_precision": 0.7494412841838832,
+        "roc_auc": 0.9308864041484363,
+        "top3_hits_of_3": 2.0454545454545454,
+        "exact_podium_pct": 31.818181818181817,
+        "winner_acc_pct": 50.0
+    },
+    {
+        "year": 2021,
+        "model": "random_forest",
+        "average_precision": 0.7807826679570763,
+        "roc_auc": 0.9413790309512234,
+        "top3_hits_of_3": 2.090909090909091,
+        "exact_podium_pct": 31.818181818181817,
+        "winner_acc_pct": 45.45454545454545
+    },
+    {
+        "year": 2021,
+        "model": "gradient_boosting",
+        "average_precision": 0.738314887101595,
+        "roc_auc": 0.9273010857235456,
+        "top3_hits_of_3": 1.8636363636363635,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 54.54545454545454
+    },
+    {
+        "year": 2021,
+        "model": "xgboost",
+        "average_precision": 0.6847419442155684,
+        "roc_auc": 0.9160589855777022,
+        "top3_hits_of_3": 1.9090909090909092,
+        "exact_podium_pct": 22.727272727272727,
+        "winner_acc_pct": 45.45454545454545
+    },
+    {
+        "year": 2021,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.090909090909091,
+        "exact_podium_pct": 31.818181818181817,
+        "winner_acc_pct": 50.0
+    },
+    {
+        "year": 2022,
+        "model": "logistic_regression",
+        "average_precision": 0.6992226659793394,
+        "roc_auc": 0.9505347593582888,
+        "top3_hits_of_3": 2.0454545454545454,
+        "exact_podium_pct": 27.27272727272727,
+        "winner_acc_pct": 50.0
+    },
+    {
+        "year": 2022,
+        "model": "random_forest",
+        "average_precision": 0.6664924978011005,
+        "roc_auc": 0.945754334791768,
+        "top3_hits_of_3": 2.090909090909091,
+        "exact_podium_pct": 27.27272727272727,
+        "winner_acc_pct": 40.909090909090914
+    },
+    {
+        "year": 2022,
+        "model": "gradient_boosting",
+        "average_precision": 0.6841250553815597,
+        "roc_auc": 0.943202074218117,
+        "top3_hits_of_3": 1.9545454545454546,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 31.818181818181817
+    },
+    {
+        "year": 2022,
+        "model": "xgboost",
+        "average_precision": 0.6191186991169462,
+        "roc_auc": 0.9344109544644303,
+        "top3_hits_of_3": 1.9545454545454546,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 40.909090909090914
+    },
+    {
+        "year": 2022,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 1.9090909090909092,
+        "exact_podium_pct": 9.090909090909092,
+        "winner_acc_pct": 45.45454545454545
+    },
+    {
+        "year": 2023,
+        "model": "logistic_regression",
+        "average_precision": 0.7233642253189662,
+        "roc_auc": 0.9229460379193,
+        "top3_hits_of_3": 1.9545454545454546,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 86.36363636363636
+    },
+    {
+        "year": 2023,
+        "model": "random_forest",
+        "average_precision": 0.6995535370675294,
+        "roc_auc": 0.9222370766488414,
+        "top3_hits_of_3": 2.0,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 72.72727272727273
+    },
+    {
+        "year": 2023,
+        "model": "gradient_boosting",
+        "average_precision": 0.6897671090931238,
+        "roc_auc": 0.9216496515961756,
+        "top3_hits_of_3": 1.9545454545454546,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 72.72727272727273
+    },
+    {
+        "year": 2023,
+        "model": "xgboost",
+        "average_precision": 0.6214233982886914,
+        "roc_auc": 0.8985172581429266,
+        "top3_hits_of_3": 1.8636363636363635,
+        "exact_podium_pct": 9.090909090909092,
+        "winner_acc_pct": 63.63636363636363
+    },
+    {
+        "year": 2023,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 1.9545454545454546,
+        "exact_podium_pct": 18.181818181818183,
+        "winner_acc_pct": 63.63636363636363
+    },
+    {
+        "year": 2024,
+        "model": "logistic_regression",
+        "average_precision": 0.6246665677798172,
+        "roc_auc": 0.9223655473655474,
+        "top3_hits_of_3": 1.875,
+        "exact_podium_pct": 16.666666666666664,
+        "winner_acc_pct": 37.5
+    },
+    {
+        "year": 2024,
+        "model": "random_forest",
+        "average_precision": 0.6538039929223756,
+        "roc_auc": 0.9306238056238056,
+        "top3_hits_of_3": 1.9583333333333333,
+        "exact_podium_pct": 25.0,
+        "winner_acc_pct": 41.66666666666667
+    },
+    {
+        "year": 2024,
+        "model": "gradient_boosting",
+        "average_precision": 0.6138680085126824,
+        "roc_auc": 0.9210858585858586,
+        "top3_hits_of_3": 1.8333333333333333,
+        "exact_podium_pct": 12.5,
+        "winner_acc_pct": 37.5
+    },
+    {
+        "year": 2024,
+        "model": "xgboost",
+        "average_precision": 0.5985022812528217,
+        "roc_auc": 0.9127422877422876,
+        "top3_hits_of_3": 1.7916666666666667,
+        "exact_podium_pct": 12.5,
+        "winner_acc_pct": 33.33333333333333
+    },
+    {
+        "year": 2024,
+        "model": "grid_baseline",
+        "average_precision": NaN,
+        "roc_auc": NaN,
+        "top3_hits_of_3": 2.0,
+        "exact_podium_pct": 20.833333333333336,
+        "winner_acc_pct": 45.83333333333333
+    }
+]

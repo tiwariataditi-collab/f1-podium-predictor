@@ -10,6 +10,8 @@ from src.f1_podium_prediction.configuration import AppConfig, load_config
 from src.f1_podium_prediction.exception import ModelNotFoundError
 from src.f1_podium_prediction.logger import get_logger
 from src.f1_podium_prediction.utils import load_object
+from src.f1_podium_prediction.components.inference_features import HistoryStore, InferenceFeatureBuilder
+from src.f1_podium_prediction.exception import InferenceError
 
 
 class PodiumPredictor:
@@ -56,6 +58,46 @@ class PodiumPredictor:
             self.best_model_name,
         )
 
+    def predict_race(
+        self,
+        entries: list[dict[str, Any]],
+        race: dict[str, Any],
+        rule: str = "top3",
+        threshold: float = 0.5,
+        normalise: bool = False,
+        history_store: HistoryStore | None = None,
+    ) -> pd.DataFrame:
+        """Build leak-safe features and rank a complete race."""
+        try:
+            store = history_store or HistoryStore()
+            frame = InferenceFeatureBuilder(store).build(entries, race)
+            result = frame.copy()
+            missing = [column for column in self.features if column not in result.columns]
+            if missing:
+                raise InferenceError(f"Missing model features: {missing}")
+            probabilities = self.model.predict_proba(result[self.features])[:, 1]
+            probability = pd.Series(probabilities, index=result.index).clip(0, 1)
+            result["podium_probability"] = probability
+            if normalise:
+                total = probability.sum()
+                result["normalised_probability"] = (
+                    probability / total * 3
+                ).clip(0, 1) if total else probability
+            else:
+                result["normalised_probability"] = probability
+            if rule == "top3":
+                ranked = probability.sort_values(ascending=False)
+                predicted = set(ranked.head(3).index)
+                result["predicted_podium"] = result.index.isin(predicted)
+            else:
+                result["predicted_podium"] = probability >= threshold
+            result["predicted_rank"] = probability.rank(method="first", ascending=False).astype(int)
+            return result.sort_values("podium_probability", ascending=False).reset_index(drop=True)
+        except InferenceError:
+            raise
+        except Exception as exc:
+            raise InferenceError(f"Could not build race prediction: {exc}") from exc
+
     def predict_frame(
         self,
         frame: pd.DataFrame,
@@ -82,6 +124,13 @@ class PodiumPredictor:
         result["predicted_is_podium"] = (
             probabilities >= threshold
         ).astype(int)
+        result["predicted_rank"] = (
+            pd.Series(probabilities, index=result.index)
+            .rank(method="first", ascending=False)
+            .astype(int)
+        )
+        top3_indices = pd.Series(probabilities, index=result.index).nlargest(3).index
+        result["predicted_podium"] = result.index.isin(top3_indices)
 
         # Show drivers with the highest podium probability first.
         result = result.sort_values(

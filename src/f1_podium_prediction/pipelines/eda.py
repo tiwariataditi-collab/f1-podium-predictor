@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -9,6 +11,7 @@ from src.f1_podium_prediction.components.data_ingestion import DataIngestion
 from src.f1_podium_prediction.components.data_validation import DataValidator
 from src.f1_podium_prediction.components.feature_engineering import FeatureEngineer
 from src.f1_podium_prediction.configuration import load_config
+from src.f1_podium_prediction.logger import get_logger
 
 
 def run_eda(config_path: str = "configs/config.yml") -> None:
@@ -98,11 +101,9 @@ def run_eda(config_path: str = "configs/config.yml") -> None:
         dpi=160,)
     plt.close()
 
-    print("EDA COMPLETED SUCCESSFULLY")
-   
-
-    print(f"\nEDA figures saved at:"
-        f"\n{config.artifacts.figures_dir}")
+    logger = get_logger(__name__, config.logging.log_file)
+    logger.info("EDA COMPLETED SUCCESSFULLY")
+    logger.info("EDA figures saved at: %s", config.artifacts.figures_dir)
 
 
 def parse_args() -> argparse.Namespace:

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 from sklearn.inspection import permutation_importance
@@ -10,11 +13,14 @@ from sklearn.metrics import (
     confusion_matrix,
     precision_recall_curve,
     roc_auc_score,
+    brier_score_loss,
+    log_loss,
 )
 
 from src.f1_podium_prediction.configuration import AppConfig, load_config
 from src.f1_podium_prediction.logger import get_logger
 from src.f1_podium_prediction.utils import load_object, save_json
+from src.f1_podium_prediction.components.backtest import race_level_metrics
 
 
 class ModelEvaluator:
@@ -76,6 +82,9 @@ class ModelEvaluator:
                 )
             ),
 
+            "brier": float(brier_score_loss(y_test, proba)),
+            "log_loss": float(log_loss(y_test, proba)),
+
             "classification_report": classification_report(
                 y_test,
                 pred,
@@ -87,6 +96,26 @@ class ModelEvaluator:
                     y_test,
                     pred,
                 ).tolist()
+            ),
+        }
+
+        holdout = test.copy()
+        holdout["score"] = proba
+        metrics["race_level"] = race_level_metrics(
+            holdout, "score", pos_col="positionOrder"
+        )
+
+        baseline_grid = test.copy()
+        baseline_grid["score"] = -baseline_grid["grid"].fillna(999)
+        baseline_qualifying = test.copy()
+        baseline_qualifying["score"] = -baseline_qualifying["qualifying_position"].fillna(999)
+        baseline_constructor = test.copy()
+        baseline_constructor["score"] = baseline_constructor["con_podium_rate"].fillna(0)
+        metrics["baselines"] = {
+            "grid": race_level_metrics(baseline_grid, "score", pos_col="positionOrder"),
+            "qualifying": race_level_metrics(baseline_qualifying, "score", pos_col="positionOrder"),
+            "constructor_podium_rate": race_level_metrics(
+                baseline_constructor, "score", pos_col="positionOrder"
             ),
         }
 
@@ -304,6 +333,10 @@ class ModelEvaluator:
             transformed = preprocessor.transform(
                 sample
             )
+            if hasattr(transformed, "toarray"):
+                transformed = transformed.toarray()
+            transformed = np.asarray(transformed, dtype=float)
+            names = preprocessor.get_feature_names_out()
 
             explainer = shap.TreeExplainer(
                 estimator
@@ -324,6 +357,7 @@ class ModelEvaluator:
             shap.summary_plot(
                 shap_values,
                 transformed,
+                feature_names=names,
                 show=False,
                 max_display=15,
             )

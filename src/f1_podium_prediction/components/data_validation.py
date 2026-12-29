@@ -32,6 +32,27 @@ class DataValidator:
 
         self.logger.info("Raw data validation passed.")
 
+        schemas = {
+            "races.csv": ["raceId", "year", "round", "circuitId", "date"],
+            "results.csv": ["raceId", "driverId", "constructorId", "grid", "positionOrder", "points"],
+            "drivers.csv": ["driverId", "forename", "surname"],
+            "constructors.csv": ["constructorId", "name"],
+            "qualifying.csv": ["raceId", "driverId", "position"],
+            "circuits.csv": ["circuitId", "country", "lat", "lng"],
+        }
+        for file_name, required in schemas.items():
+            path = self.data_config.raw_dir / file_name
+            frame = pd.read_csv(path, na_values=["\\N", ""], keep_default_na=True)
+            self.validate_columns(frame, required, file_name)
+
+        races = pd.read_csv(self.data_config.raw_dir / "races.csv")
+        results = pd.read_csv(self.data_config.raw_dir / "results.csv")
+        years = pd.to_datetime(races["date"], errors="coerce").dt.year
+        if years.isna().all() or years.min() < 1950 or years.max() > 2024:
+            raise DataValidationError("Race year range is outside the supported 1950–2024 history")
+        if results.duplicated(["raceId", "driverId"]).any():
+            self.logger.info("Shared-drive duplicates detected; cleaning will collapse them.")
+
     @staticmethod
     def validate_columns(
         frame: pd.DataFrame,

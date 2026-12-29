@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pandas as pd
+from pathlib import Path
 
 from src.f1_podium_prediction.configuration import DataConfig, load_config
 from src.f1_podium_prediction.logger import get_logger
@@ -14,18 +15,10 @@ class DataIngestion:
     def _read(self, file_name: str) -> pd.DataFrame:
         path = self.data_config.raw_dir / file_name
         self.logger.info("Reading %s", path)
-
-        return pd.read_csv(path)
+        return pd.read_csv(path, na_values=["\\N", ""], keep_default_na=True)
 
     def load_raw_tables(self) -> dict[str, pd.DataFrame]:
-        tables = {
-            "races": self._read("races.csv"),
-            "results": self._read("results.csv"),
-            "drivers": self._read("drivers.csv"),
-            "constructors": self._read("constructors.csv"),
-            "qualifying": self._read("qualifying.csv"),
-            "circuits": self._read("circuits.csv"),
-        }
+        tables = {Path(name).stem: self._read(name) for name in self.data_config.required_files}
 
         self.logger.info("Successfully loaded all raw datasets.")
 

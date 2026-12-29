@@ -18,18 +18,36 @@ data:
 
 features:
   target: is_podium
+  train_start_year: 2003
   test_start_year: 2022
+  backtest_start_year: 2016
 
   numeric_features:
-    - grid
-    - qualifying_position
     - year
     - round
+    - season_progress
+    - grid
+    - qualifying_position
+    - grid_penalty
+    - pit_lane_start
+    - drv_starts
+    - drv_podium_rate
+    - drv_win_rate
+    - drv_avg_points
+    - drv_form5_finish
+    - drv_form5_podium
+    - con_podium_rate
+    - con_avg_points
+    - con_form5_podium
+    - drv_season_pts_before
+    - con_season_pts_before
+    - drv_season_rank
+    - con_season_rank
+    - grid_rank_in_team
+    - is_rookie
 
   categorical_features:
     - constructor_name
-    - driver_nationality
-    - constructor_nationality
     - circuit_country
 
 training:
@@ -38,10 +56,26 @@ training:
   tune: true
 
   models:
-    logistic_regression: {}
-    random_forest: {}
-    gradient_boosting: {}
-    xgboost: {}
+    logistic_regression:
+      enabled: true
+      param_grid:
+        model__C: [0.2, 1.0, 3.0]
+    random_forest:
+      enabled: true
+      param_grid:
+        model__max_depth: [8, 14, null]
+        model__min_samples_leaf: [3, 6]
+    gradient_boosting:
+      enabled: true
+      param_grid:
+        model__learning_rate: [0.04, 0.08]
+        model__max_depth: [2, 3]
+    xgboost:
+      enabled: true
+      param_grid:
+        model__n_estimators: [200, 300]
+        model__max_depth: [3, 4]
+        model__learning_rate: [0.05, 0.1]
 
 artifacts:
   model_dir: models
@@ -62,5 +96,4 @@ artifacts:
 
 logging:
   log_dir: logs
-
   log_file: logs/project.log

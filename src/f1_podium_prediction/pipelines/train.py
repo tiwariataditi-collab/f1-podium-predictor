@@ -56,6 +56,11 @@ def run_training(
 
     feature_frame = engineer.build_model_frame(tables)
 
+    feature_frame.to_csv(
+        config.data.processed_dir / "features_full.csv",
+        index=False,
+    )
+
     logger.info("Feature dataset shape: %s",
         feature_frame.shape,
     )
@@ -98,9 +103,7 @@ def run_training(
         result.best_model_name,
     )
 
-    logger.info("Best Average Precision: %.4f",
-        result.best_score,
-    )
+    logger.info("Best walk-forward AP: %.4f", result.best_score)
 
     # 8. Model Evaluation
    
@@ -122,34 +125,10 @@ def run_training(
    
     # 9. Final Output
     
-    print("TRAINING PIPELINE COMPLETED SUCCESSFULLY")
-
-    print(f"\nBest Model           : "
-        f"{result.best_model_name}"
-    )
-
-    print(f"Best Average Precision : "
-        f"{result.best_score:.4f}"
-    )
-
-    print(f"ROC-AUC              : "
-        f"{metrics['roc_auc']:.4f}"
-    )
-
-    print(f"Best F1 Score          : "
-      f"{result.best_score:.4f}")
-
-    print(f"Model Saved At       : "
-        f"{config.artifacts.model_path}"
-    )
-
-    print(f"Metrics Saved At     : "
-        f"{config.artifacts.metrics_path}"
-    )
-
-    print( f"Comparison Saved At  : "
-        f"{config.artifacts.model_comparison_path}"
-    )
+    logger.info("TRAINING PIPELINE COMPLETED SUCCESSFULLY")
+    logger.info("Best model: %s", result.best_model_name)
+    logger.info("Walk-forward AP: %.4f", result.best_score)
+    logger.info("ROC-AUC: %.4f", metrics["roc_auc"])
 
     
 

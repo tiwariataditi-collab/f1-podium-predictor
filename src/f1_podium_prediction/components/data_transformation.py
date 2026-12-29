@@ -79,7 +79,8 @@ class DataTransformer:
         ).dt.year
 
         train = frame[
-            split_year < self.feature_config.test_start_year
+            (split_year >= self.feature_config.train_start_year)
+            & (split_year < self.feature_config.test_start_year)
         ].copy()
 
         test = frame[

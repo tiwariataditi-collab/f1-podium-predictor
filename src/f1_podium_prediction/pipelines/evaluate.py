@@ -28,6 +28,7 @@ def run_evaluation(
     logger.info("Loading trained model...")
 
     predictor = PodiumPredictor(config)
+    evaluation_model = predictor.artifact.get("holdout_model", predictor.model)
 
     logger.info(
         "Loaded model: %s",
@@ -61,7 +62,7 @@ def run_evaluation(
     evaluator = ModelEvaluator(config)
 
     metrics = evaluator.evaluate(
-        predictor.model,
+        evaluation_model,
         test,
     )
 

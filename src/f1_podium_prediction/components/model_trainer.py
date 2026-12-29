@@ -4,19 +4,20 @@ from dataclasses import dataclass
 from typing import Any
 
 import pandas as pd
+import sklearn
+import xgboost
+from sklearn.base import clone
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
-    f1_score,
-    precision_score,
-    recall_score,
+    brier_score_loss,
+    log_loss,
     roc_auc_score,
 )
 from sklearn.model_selection import GridSearchCV
-from sklearn.pipeline import Pipeline
-from xgboost import XGBClassifier
 
+from src.f1_podium_prediction.components.backtest import SeasonWalkForwardSplit, race_level_metrics
 from src.f1_podium_prediction.configuration import AppConfig
 from src.f1_podium_prediction.logger import get_logger
 from src.f1_podium_prediction.utils import save_object
@@ -26,258 +27,184 @@ from src.f1_podium_prediction.utils import save_object
 class TrainedModelResult:
     best_model_name: str
     best_score: float
-    best_pipeline: Pipeline
+    best_pipeline: Any
     comparison: pd.DataFrame
 
 
 class ModelTrainer:
-    """Train multiple models, compare their performance, and save the best one."""
+    """Select models only on time-aware validation, never on the hold-out."""
 
     def __init__(self, config: AppConfig, preprocessor) -> None:
         self.config = config
         self.preprocessor = preprocessor
-        self.logger = get_logger(__name__)
+        self.logger = get_logger(__name__, config.logging.log_file)
 
     def _candidate_models(self) -> dict[str, tuple[Any, dict[str, list[Any]]]]:
-        """Return the models and hyperparameters to evaluate."""
-
         random_state = self.config.project.random_state
-
-        models = {
+        candidates: dict[str, tuple[Any, dict[str, list[Any]]]] = {
             "logistic_regression": (
-                LogisticRegression(
-                    max_iter=1000,
-                    class_weight="balanced",
-                    random_state=random_state,
-                ),
-                {
-                    "model__C": [0.2, 1.0, 3.0],
-                },
+                LogisticRegression(max_iter=1000, random_state=random_state),
+                {"model__C": [0.2, 1.0, 3.0]},
             ),
             "random_forest": (
-                RandomForestClassifier(
-                    n_estimators=350,
-                    min_samples_leaf=4,
-                    class_weight="balanced_subsample",
-                    n_jobs=-1,
-                    random_state=random_state,
-                ),
-                {
-                    "model__max_depth": [8, 14, None],
-                    "model__min_samples_leaf": [3, 6],
-                },
+                RandomForestClassifier(n_estimators=350, n_jobs=-1, random_state=random_state),
+                {"model__max_depth": [8, 14, None], "model__min_samples_leaf": [3, 6]},
             ),
             "gradient_boosting": (
-                GradientBoostingClassifier(
-                    random_state=random_state,
-                ),
-                {
-                    "model__learning_rate": [0.04, 0.08],
-                    "model__max_depth": [2, 3],
-                },
+                GradientBoostingClassifier(random_state=random_state),
+                {"model__learning_rate": [0.04, 0.08], "model__max_depth": [2, 3]},
             ),
             "xgboost": (
-                XGBClassifier(
-                    n_estimators=300,
-                    learning_rate=0.05,
-                    max_depth=3,
-                    subsample=0.8,
-                    colsample_bytree=0.8,
-                    objective="binary:logistic",
-                    eval_metric="logloss",
-                    random_state=random_state,
-                    n_jobs=-1,
+                xgboost.XGBClassifier(
+                    objective="binary:logistic", eval_metric="logloss",
+                    n_jobs=-1, random_state=random_state,
                 ),
-                {
-                    "model__n_estimators": [200, 300],
-                    "model__max_depth": [3, 4],
-                    "model__learning_rate": [0.05, 0.1],
-                },
+                {"model__n_estimators": [200, 300], "model__max_depth": [3, 4],
+                 "model__learning_rate": [0.05, 0.1]},
             ),
         }
+        for name in candidates:
+            configured = self.config.training.models.get(name, {})
+            param_grid = configured.get("param_grid")
+            if isinstance(param_grid, dict):
+                candidates[name] = (candidates[name][0], param_grid)
+        return candidates
 
-        return models
+    def _make_pipeline(self, estimator):
+        from sklearn.pipeline import Pipeline
+        return Pipeline([("preprocessor", self.preprocessor), ("model", estimator)])
 
-    def train_and_select(
-        self,
-        train: pd.DataFrame,
-        test: pd.DataFrame,
-    ) -> TrainedModelResult:
-        """Train all enabled models, compare them, and select the best model."""
+    def train_and_select(self, train: pd.DataFrame, test: pd.DataFrame) -> TrainedModelResult:
+        features = self.config.features.model_features
+        target = self.config.features.target
+        X_train = train[features]
+        y_train = train[target]
+        validation_years = list(range(
+            max(self.config.features.backtest_start_year, int(train["year"].min())),
+            int(test["year"].min()),
+        ))
+        validation_years = [year for year in validation_years if year in train["year"].unique()]
+        if not validation_years:
+            validation_years = sorted(train["year"].unique())[-3:]
+        splitter = SeasonWalkForwardSplit(validation_years)
 
-        feature_config = self.config.features
+        results: list[dict[str, Any]] = []
+        trained: dict[str, Any] = {}
 
-        X_train = train[feature_config.model_features]
-        y_train = train[feature_config.target]
-
-        X_test = test[feature_config.model_features]
-        y_test = test[feature_config.target]
-
-        results = []
-        trained_models = {}
-
-        for model_name, (estimator, param_grid) in self._candidate_models().items():
-
-            # Check whether this model is enabled in the configuration
-            model_config = self.config.training.models.get(model_name, {})
-
+        for name, (estimator, param_grid) in self._candidate_models().items():
+            model_config = self.config.training.models.get(name, {})
             if not model_config.get("enabled", True):
-                self.logger.info("Skipping disabled model: %s", model_name)
                 continue
-
-            self.logger.info("Starting training for model: %s", model_name)
-
-            pipeline = Pipeline(
-                steps=[
-                    ("preprocessor", self.preprocessor),
-                    ("model", estimator),
-                ]
-            )
-
-            # Perform hyperparameter tuning if enabled
+            pipeline = self._make_pipeline(estimator)
             if self.config.training.tune:
-                self.logger.info(
-                    "Performing hyperparameter tuning for: %s",
-                    model_name,
-                )
-
-                grid_search = GridSearchCV(
-                    estimator=pipeline,
-                    param_grid=param_grid,
+                search = GridSearchCV(
+                    pipeline, param_grid=param_grid,
                     scoring=self.config.training.scoring,
-                    cv=self.config.training.cv,
-                    n_jobs=-1,
-                    verbose=1,
+                    cv=splitter, n_jobs=-1, refit=True,
                 )
-
-                grid_search.fit(X_train, y_train)
-
-                model = grid_search.best_estimator_
-
-                self.logger.info(
-                    "Best parameters for %s: %s",
-                    model_name,
-                    grid_search.best_params_,
-                )
-
+                search.fit(X_train, y_train, groups=train["year"].to_numpy())
+                model = search.best_estimator_
+                mean_ap = float(search.best_score_)
             else:
-                self.logger.info(
-                    "Training %s without hyperparameter tuning",
-                    model_name,
-                )
-
                 model = pipeline.fit(X_train, y_train)
+                mean_ap = float("nan")
 
-            # Get probability predictions for the positive class
-            y_prob = model.predict_proba(X_test)[:, 1]
-
-            # Convert probabilities into class predictions
-            y_pred = (y_prob >= 0.5).astype(int)
-
-            # Calculate evaluation metrics
-            roc_auc = roc_auc_score(y_test, y_prob)
-            avg_precision = average_precision_score(y_test, y_prob)
-
-            precision = precision_score(
-                y_test,
-                y_pred,
-                zero_division=0,
+            fold_frames = []
+            fold_ap_scores = []
+            for train_indices, validation_indices in splitter.split(
+                X_train, y_train, groups=train["year"].to_numpy()
+            ):
+                fold_model = clone(model)
+                fold_model.fit(
+                    X_train.iloc[train_indices],
+                    y_train.iloc[train_indices],
+                )
+                fold_frame = train.iloc[validation_indices][
+                    ["raceId", "positionOrder", target]
+                ].copy()
+                fold_probability = fold_model.predict_proba(
+                    X_train.iloc[validation_indices]
+                )[:, 1]
+                fold_frame["score"] = fold_probability
+                fold_frames.append(fold_frame)
+                fold_ap_scores.append(
+                    average_precision_score(
+                        y_train.iloc[validation_indices],
+                        fold_probability,
+                    )
+                )
+            if not self.config.training.tune:
+                mean_ap = float(sum(fold_ap_scores) / len(fold_ap_scores))
+            race_frame = pd.concat(fold_frames, ignore_index=True)
+            race_metrics = race_level_metrics(
+                race_frame, "score", pos_col="positionOrder"
             )
-
-            recall = recall_score(
-                y_test,
-                y_pred,
-                zero_division=0,
-            )
-
-            f1 = f1_score(
-                y_test,
-                y_pred,
-                zero_division=0,
-            )
-
-            # Store model performance
-            results.append(
-                {
-                    "model": model_name,
-                    "roc_auc": roc_auc,
-                    "average_precision": avg_precision,
-                    "precision": precision,
-                    "recall": recall,
-                    "f1": f1,
-                }
-            )
-
-            trained_models[model_name] = model
-
+            results.append({
+                "model": name,
+                "mean_walk_forward_ap": mean_ap,
+                "winner_accuracy_pct": race_metrics["winner_acc_pct"],
+                "top3_hits_of_3": race_metrics["top3_hits_of_3"],
+                "exact_podium_pct": race_metrics["exact_podium_pct"],
+            })
+            trained[name] = model
             self.logger.info(
-                "%s | ROC-AUC: %.4f | AP: %.4f | Precision: %.4f | "
-                "Recall: %.4f | F1: %.4f",
-                model_name,
-                roc_auc,
-                avg_precision,
-                precision,
-                recall,
-                f1,
+                "%s walk-forward AP=%.4f winner=%.2f%% hits=%.2f",
+                name, mean_ap, race_metrics["winner_acc_pct"],
+                race_metrics["top3_hits_of_3"],
             )
 
         if not results:
-            raise ValueError(
-                "No models were trained. Please check the model configuration."
-            )
+            raise ValueError("No enabled models were configured")
+        comparison = pd.DataFrame(results).sort_values(
+            ["mean_walk_forward_ap", "winner_accuracy_pct"],
+            ascending=False,
+        ).reset_index(drop=True)
+        best_name = str(comparison.iloc[0]["model"])
+        best_model = trained[best_name]
 
-        # Create a comparison table and rank models by Average Precision
-        comparison = pd.DataFrame(results)
+        X_test = test[features]
+        y_test = test[target]
+        test_probability = best_model.predict_proba(X_test)[:, 1]
+        holdout_race = test.copy()
+        holdout_race["score"] = test_probability
+        holdout_metrics = race_level_metrics(
+            holdout_race, "score", pos_col="positionOrder"
+        )
+        holdout_metrics.update({
+            "roc_auc": float(roc_auc_score(y_test, test_probability)),
+            "average_precision": float(average_precision_score(y_test, test_probability)),
+            "brier": float(brier_score_loss(y_test, test_probability)),
+            "log_loss": float(log_loss(y_test, test_probability)),
+        })
 
-        comparison = (
-                comparison
-                .sort_values(
-                    by="f1",
-                    ascending=False,
-                )
-                .reset_index(drop=True)
-            )
+        production_frame = pd.concat([train, test], ignore_index=True)
+        production_model = clone(best_model).fit(
+            production_frame[features],
+            production_frame[target],
+        )
 
-        # Select the best-performing model
-        best_model_name = comparison.loc[0, "model"]
-        best_model = trained_models[best_model_name]
-        best_score = float(comparison.loc[0,"f1",])
-
-        self.logger.info("Best Model: %s", best_model_name)
-        self.logger.info("Best F1 Score: %.4f", best_score)
-
-        # Create the model artifact
         artifact = {
-            "model": best_model,
-            "features": feature_config.model_features,
-            "target": feature_config.target,
-            "best_model_name": best_model_name,
+            "model": production_model,
+            "holdout_model": best_model,
+            "features": features,
+            "target": target,
+            "best_model_name": best_name,
             "comparison": comparison.to_dict(orient="records"),
+            "holdout_metrics": holdout_metrics,
+            "trained_through_year": int(production_frame["year"].max()),
+            "calibrated": False,
+            "sklearn_version": sklearn.__version__,
+            "xgboost_version": xgboost.__version__,
+            "created_at": pd.Timestamp.now(tz="UTC").isoformat(),
         }
-
-        # Save the model in both current and legacy locations
         save_object(artifact, self.config.artifacts.model_path)
         save_object(artifact, self.config.artifacts.legacy_model_path)
 
-        # Save model comparison results
         comparison_path = self.config.artifacts.model_comparison_path
         comparison_path.parent.mkdir(parents=True, exist_ok=True)
-
         comparison.to_csv(comparison_path, index=False)
-
-        self.logger.info(
-            "Best model saved to: %s",
-            self.config.artifacts.model_path,
-        )
-
-        self.logger.info(
-            "Model comparison saved to: %s",
-            comparison_path,
-        )
-
-        return TrainedModelResult(
-            best_model_name=best_model_name,
-            best_score=best_score,
-            best_pipeline=best_model,
-            comparison=comparison,
-        )
+        from src.f1_podium_prediction.utils import save_json
+        save_json(holdout_metrics, self.config.artifacts.metrics_path)
+        self.logger.info("Best model selected: %s", best_name)
+        return TrainedModelResult(best_name, float(comparison.iloc[0]["mean_walk_forward_ap"]),
+                                  best_model, comparison)

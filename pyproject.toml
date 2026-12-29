@@ -1,0 +1,28 @@
+[project]
+name = "f1-podium-predictor"
+version = "0.1.0"
+description = "Leakage-safe Formula 1 podium prediction and Streamlit application"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "pandas==3.0.5",
+  "numpy==2.4.6",
+  "scikit-learn==1.9.0",
+  "matplotlib==3.11.1",
+  "seaborn==0.13.2",
+  "PyYAML==6.0.3",
+  "xgboost==3.4.0",
+  "streamlit==1.60.0",
+  "plotly==6.9.0",
+  "shap==0.52.0",
+  "pyarrow==18.1.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "build", "dist"]

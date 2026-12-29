@@ -6,7 +6,7 @@ from pathlib import Path
 
 def get_logger(
     name: str = "f1_podium_prediction",
-    log_file: str | Path = "logs/pipeline.log",
+    log_file: str | Path = "logs/project.log",
 ) -> logging.Logger:
 
     logger = logging.getLogger(name)

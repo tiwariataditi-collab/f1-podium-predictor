@@ -30,6 +30,8 @@ class FeatureConfig:
     test_start_year: int
     numeric_features: list[str]
     categorical_features: list[str]
+    train_start_year: int = 2003
+    backtest_start_year: int = 2016
 
     @property
     def model_features(self) -> list[str]:
@@ -99,7 +101,9 @@ class ConfigurationManager:
             ),
             features=FeatureConfig(
                 target=cfg["features"]["target"],
+                train_start_year=int(cfg["features"].get("train_start_year", 2003)),
                 test_start_year=int(cfg["features"]["test_start_year"]),
+                backtest_start_year=int(cfg["features"].get("backtest_start_year", 2016)),
                 numeric_features=list(cfg["features"]["numeric_features"]),
                 categorical_features=list(cfg["features"]["categorical_features"]),
             ),

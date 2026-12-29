@@ -1,0 +1,65 @@
+{
+    "roc_auc": 0.9384432560903149,
+    "average_precision": 0.7035005241184944,
+    "brier": 0.07056143102496565,
+    "log_loss": 0.22483298435883964,
+    "classification_report": {
+        "0": {
+            "precision": 0.928390901432182,
+            "recall": 0.9541125541125541,
+            "f1-score": 0.9410760034158838,
+            "support": 1155.0
+        },
+        "1": {
+            "precision": 0.6918604651162791,
+            "recall": 0.5833333333333334,
+            "f1-score": 0.6329787234042553,
+            "support": 204.0
+        },
+        "accuracy": 0.8984547461368654,
+        "macro avg": {
+            "precision": 0.8101256832742305,
+            "recall": 0.7687229437229437,
+            "f1-score": 0.7870273634100695,
+            "support": 1359.0
+        },
+        "weighted avg": {
+            "precision": 0.8928852288726203,
+            "recall": 0.8984547461368654,
+            "f1-score": 0.8948274050918424,
+            "support": 1359.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            1102,
+            53
+        ],
+        [
+            85,
+            119
+        ]
+    ],
+    "race_level": {
+        "top3_hits_of_3": 1.9705882352941178,
+        "exact_podium_pct": 20.588235294117645,
+        "winner_acc_pct": 51.470588235294116
+    },
+    "baselines": {
+        "grid": {
+            "top3_hits_of_3": 1.9558823529411764,
+            "exact_podium_pct": 16.176470588235293,
+            "winner_acc_pct": 51.470588235294116
+        },
+        "qualifying": {
+            "top3_hits_of_3": 1.8823529411764706,
+            "exact_podium_pct": 14.705882352941178,
+            "winner_acc_pct": 54.41176470588235
+        },
+        "constructor_podium_rate": {
+            "top3_hits_of_3": 0.75,
+            "exact_podium_pct": 1.4705882352941175,
+            "winner_acc_pct": 2.941176470588235
+        }
+    }
+}
