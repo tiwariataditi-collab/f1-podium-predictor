@@ -163,7 +163,7 @@ requirements-dev.txt
 
 ### Windows PowerShell
 
-Python 3.11 is recommended.
+Python 3.14 is supported by the current Streamlit Cloud environment; Python 3.11 remains valid for local Docker or venv setup.
 
 ```powershell
 cd "C:\Users\Harsh Tiwari\OneDrive\Desktop\Projects\f1-podium-production"
