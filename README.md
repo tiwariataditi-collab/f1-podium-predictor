@@ -2,7 +2,7 @@
 
 An end-to-end machine learning project that predicts whether a Formula 1 driver will finish in the top three using **pre-race information only**.
 
-**Live app:** *Add the Streamlit URL here after deployment*  
+**Live app:** [Open the F1 Podium Predictor](https://tiwariataditi-collab-f1-podium-predicto-appstreamlit-app-gxpcob.streamlit.app/)
 **Data through:** 8 December 2024  
 **Production model:** Random Forest  
 **Validation:** Expanding-window backtest and a 2022-2024 hold-out
